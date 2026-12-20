@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172b4d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>AI Appliance Tech Assistant — Starter</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172033;background:#f4f6fa}
+*{box-sizing:border-box}body{margin:0}header{background:#172b4d;color:#fff;padding:22px max(18px,calc((100vw - 1120px)/2))}
+header h1{font-size:clamp(22px,4vw,30px);margin:0 0 5px}header p{margin:0;color:#d6e0ef;font-size:14px}
+main{max-width:1120px;margin:22px auto;padding:0 16px 44px}
+.notice{background:#fff8e8;border:1px solid #f0d79b;border-radius:12px;padding:13px 15px;margin-bottom:18px;font-size:13px;line-height:1.5}
+.tabs{display:flex;gap:8px;overflow:auto;padding-bottom:10px;margin-bottom:14px}
+.tabs button{white-space:nowrap;border:1px solid #d6dce6;background:#fff;border-radius:10px;padding:10px 14px;font-weight:650;color:#334155;cursor:pointer}
+.tabs button.active{background:#244b7a;color:#fff;border-color:#244b7a}
+.panel{display:none;background:#fff;border:1px solid #e0e5ed;border-radius:16px;padding:20px;box-shadow:0 5px 18px #172b4d0b}
+.panel.active{display:block}h2{margin:0 0 6px;font-size:21px} .sub{color:#64748b;font-size:13px;margin:0 0 18px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}label{font-size:13px;font-weight:650;color:#334155}
+input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:11px 12px;font:inherit;font-size:14px;background:#fff;color:#172033}
+textarea{min-height:90px;resize:vertical}button.primary,.action{border:0;border-radius:9px;padding:11px 15px;background:#245a91;color:#fff;font-weight:650;cursor:pointer}
+button.secondary{border:1px solid #cbd5e1;border-radius:9px;padding:10px 13px;background:#fff;color:#26364d;font-weight:600;cursor:pointer}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:14px}
+.result{border:1px solid #e1e7ef;border-radius:11px;padding:12px}
+.result strong{display:block;margin-bottom:5px}.result a{font-size:13px;color:#155a9b;overflow-wrap:anywhere}
+.photo{border:1px dashed #aab7c8;border-radius:12px;padding:12px;min-height:130px;display:flex;align-items:center;justify-content:center;color:#64748b;text-align:center}
+.photo img{max-width:100%;max-height:250px;object-fit:contain;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0 14px}th,td{border-bottom:1px solid #e5eaf0;padding:9px 7px;text-align:left;vertical-align:top}th{color:#475569;background:#f8fafc}
+.small{font-size:12px;color:#64748b;line-height:1.5}.pill{display:inline-block;border-radius:99px;padding:4px 9px;background:#e9f1fa;color:#24527d;font-size:11px;font-weight:700}
+.saved{padding:10px;background:#eff8f2;border:1px solid #c8e7d0;border-radius:9px;color:#21613b;font-size:13px;margin-top:10px;display:none}
+footer{font-size:12px;color:#64748b;text-align:center;margin-top:18px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:15px}header{padding:18px}main{margin-top:14px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>AI Appliance Tech Assistant</h1>
+  <p>Parts research · photo verification · failure evidence · multi-board diagnostics</p>
+</header>
+<main>
+<div class="notice"><strong>Starter edition:</strong> This is a free, local-first prototype. It creates targeted research links and lets you record findings. It does not yet connect to live parts inventories, manufacturer databases, or an AI API. Always verify fit by the complete model and OEM documentation before ordering.</div>
+<div class="tabs">
+<button class="active" data-tab="parts">1 · Parts finder</button>
+<button data-tab="failure">2 · Failure research</button>
+<button data-tab="diagnosis">3 · Board diagnostics</button>
+<button data-tab="history">4 · Repair notes</button>
+</div>
+
+<section id="parts" class="panel active">
+<h2>Advanced parts finder</h2><p class="sub">Start with the complete model number. For newer appliances, search the model, serial/date information and the number printed on the component. The links below open external research in a new tab.</p>
+<div class="grid">
+<div class="field"><label>Brand</label><select id="brand"><option>Samsung</option><option>LG</option><option>Whirlpool</option><option>GE</option><option>Frigidaire</option><option>Electrolux</option><option>Maytag</option><option>KitchenAid</option><option>Bosch</option><option>Other</option></select></div>
+<div class="field"><label>Appliance type</label><select id="appliance"><option>Washer</option><option>Dryer</option><option>Range / Oven</option><option>Dishwasher</option><option>Cooktop</option><option>Other</option></select></div>
+<div class="field"><label>Complete model number</label><input id="model" placeholder="e.g. WF50A..."></div>
+<div class="field"><label>Serial number / manufacturing date (optional)</label><input id="serial" placeholder="Enter serial or date code"></div>
+<div class="field"><label>Part number on original component (if known)</label><input id="partno" placeholder="OEM number / board number"></div>
+<div class="field"><label>Part description / symptoms</label><input id="partdesc" placeholder="Main PCB, drain pump, UI board..."></div>
+</div>
+<div class="actions"><button class="primary" onclick="searchParts()">Build parts searches</button><button class="secondary" onclick="copyPartSummary()">Copy case details</button></div>
+<div id="partResults" class="results"><div class="result"><strong>Ready for research</strong><span class="small">Enter a model number and select Build parts searches.</span></div></div>
+<div class="grid" style="margin-top:18px">
+<div class="field"><label>Original part photo</label><input type="file" accept="image/*" capture="environment" onchange="preview(this,'originalPreview')"><div class="photo" id="originalPreview">Choose or take a photo of the original part</div></div>
+<div class="field"><label>Candidate replacement photo</label><input type="file" accept="image/*" capture="environment" onchange="preview(this,'replacementPreview')"><div class="photo" id="replacementPreview">Choose or take a photo of the proposed replacement</div></div>
+</div>
+<p class="small">Photo comparison reminder: compare the full OEM label/number, PCB revision, connector count and keying, mounting points, component layout and harness compatibility. A visual match alone does not prove compatibility.</p>
+</section>
+
+<section id="failure" class="panel">
+<h2>Reported failure frequency research</h2><p class="sub">Use this to record an evidence-based estimate—not a statistically proven failure rate. Online complaints and parts sales are biased and do not reveal the total installed population.</p>
+<div class="grid">
+<div class="field"><label>Brand / model</label><input id="fmodel" placeholder="Brand and complete model"></div>
+<div class="field"><label>OEM part number</label><input id="fpart" placeholder="Exact part number"></div>
+</div>
+<div class="actions"><button class="primary" onclick="searchFailure()">Search reports and technical evidence</button></div>
+<div id="failureResults" class="results"></div>
+<div class="grid" style="margin-top:16px">
+<div class="field"><label>Assessment</label><select id="rating"><option>Not assessed</option><option>Very low</option><option>Low</option><option>Average</option><option>High</option><option>Very high</option></select></div>
+<div class="field"><label>Evidence confidence</label><select id="confidence"><option>Not assessed</option><option>Limited</option><option>Moderate</option><option>Strong</option></select></div>
+</div>
+<div class="field"><label>Evidence notes (sources, repeat symptoms, bulletins, technician reports)</label><textarea id="evidence" placeholder="Record what you found, dates, source links and whether reports are model-specific..."></textarea></div>
+<p class="small"><strong>Interpretation guide:</strong> Very low = few credible reports; Low = occasional reports; Average = recurring reports; High = repeated reports across independent sources; Very high = strong, consistent recurring evidence. Do not infer failure rate from stock availability alone: stock can reflect supply-chain, supersession, regional demand or vendor stocking decisions.</p>
+</section>
+
+<section id="diagnosis" class="panel">
+<h2>Multi-board diagnostic worksheet</h2><p class="sub">Map the system before condemning a board. Record what each board powers, what it receives, what it sends, and the test that would separate one fault from another.</p>
+<div class="grid">
+<div class="field"><label>Appliance model</label><input id="dmodel" placeholder="Complete model number"></div>
+<div class="field"><label>Complaint / error code</label><input id="symptom" placeholder="No spin, communication error, etc."></div>
+</div>
+<table>
+<thead><tr><th>Board</th><th>Role / connections</th><th>Checks and results</th></tr></thead>
+<tbody>
+<tr><td><strong>UI board</strong></td><td><textarea id="uirole" placeholder="Display, keys, UI supply, communication..."></textarea></td><td><textarea id="uicheck" placeholder="Power, connector, communication, observations..."></textarea></td></tr>
+<tr><td><strong>Main control</strong></td><td><textarea id="mainrole" placeholder="Inputs, outputs, logic, board-to-board links..."></textarea></td><td><textarea id="maincheck" placeholder="Supply, inputs, outputs, harness checks..."></textarea></td></tr>
+<tr><td><strong>Motor control / inverter</strong></td><td><textarea id="motorrole" placeholder="Motor drive, feedback, power stage..."></textarea></td><td><textarea id="motorcheck" placeholder="Motor winding, DC bus (per service info), feedback..."></textarea></td></tr>
+</tbody></table>
+<div class="field"><label>Diagnostic reasoning / next discriminating test</label><textarea id="reasoning" placeholder="What result would confirm or rule out each board? Include service-manual reference and exact test conditions."></textarea></div>
+<p class="small">Safety: inverter and power-control circuits can retain hazardous voltage. Follow the model-specific service procedure, use appropriately rated instruments, and do not probe energized circuits unless qualified and the procedure requires it.</p>
+</section>
+
+<section id="history" class="panel">
+<h2>Save a repair case</h2><p class="sub">Save notes in this browser on this device. This starter does not sync between your phone and computer and does not upload photos.</p>
+<div class="grid">
+<div class="field"><label>Case title</label><input id="caseTitle" placeholder="e.g. Samsung washer — no spin"></div>
+<div class="field"><label>Result</label><select id="caseResult"><option>Investigating</option><option>Repaired</option><option>Part ordered</option><option>No fault found</option><option>Unable to repair</option></select></div>
+</div>
+<div class="field"><label>Repair notes</label><textarea id="caseNotes" placeholder="Symptoms, tests, actual readings, confirmed failed part, final repair..."></textarea></div>
+<div class="actions"><button class="primary" onclick="saveCase()">Save case locally</button><button class="secondary" onclick="exportCases()">Export saved cases</button><button class="secondary" onclick="showCases()">Refresh saved cases</button></div>
+<div id="savedMsg" class="saved">Case saved in this browser.</div>
+<div id="caseList"></div>
+</section>
+<footer>AI Appliance Tech Assistant · Free starter prototype · Verify every part and diagnostic specification against authoritative model-specific documentation.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.tabs button,.panel').forEach(x=>x.classList.remove('active'));
+ b.classList.add('active');$(b.dataset.tab).classList.add('active');
+ if(b.dataset.tab==='history')showCases();
+}));
+function q(s){return encodeURIComponent(s.trim())}
+function linkCard(name,url,desc){return `<div class="result"><strong>${name}</strong><div class="small">${desc}</div><a href="${url}" target="_blank" rel="noopener">Open search ↗</a></div>`}
+function searchParts(){
+ const brand=$('brand').value, appliance=$('appliance').value, model=$('model').value.trim(), serial=$('serial').value.trim(), part=$('partno').value.trim(), desc=$('partdesc').value.trim();
+ if(!model&&!part){alert('Enter a model number or part number first.');return}
+ const base=[brand,appliance,model,serial,part,desc].filter(Boolean).join(' ');
+ const exact=[brand,model,part].filter(Boolean).join(' ');
+ let cards=[];
+ cards.push(linkCard('Exact model + part search','https://www.google.com/search?q='+q(exact+' OEM part number'), 'Look for exact model and component-number matches.'));
+ cards.push(linkCard('New-model / manufacturer documentation','https://www.google.com/search?q='+q(brand+' '+model+' service manual parts list tech sheet'), 'Search service manuals, tech sheets and official documentation.'));
+ cards.push(linkCard('AppliancePartsPros','https://www.appliancepartspros.com/search.aspx?model='+q(model), 'Model lookup and exploded parts diagrams.'));
+ cards.push(linkCard('RepairClinic','https://www.repairclinic.com/Shop-For-Parts?query='+q(model), 'Cross-check model and component information.'));
+ cards.push(linkCard('Sears PartsDirect','https://www.searspartsdirect.com/search?q='+q(model), 'Additional model-specific diagrams and parts.'));
+ cards.push(linkCard('Image search — component','https://www.google.com/search?tbm=isch&q='+q(base+' replacement part'), 'Compare labels, connectors and physical layout; images are leads, not proof.'));
+ cards.push(linkCard('Manufacturer support','https://www.google.com/search?q='+q(brand+' official support '+model+' parts service manual'), 'Find the manufacturer support page and documentation.'));
+ $('partResults').innerHTML=cards.join('');
+}
+function searchFailure(){
+ const model=$('fmodel').value.trim(), part=$('fpart').value.trim();
+ if(!model&&!part){alert('Enter a model or part number first.');return}
+ const s=[model,part].filter(Boolean).join(' ');
+ $('failureResults').innerHTML=[
+ linkCard('Technician discussions','https://www.google.com/search?q='+q('"'+part+'" appliance repair forum failure'), 'Search independent repair discussions.'),
+ linkCard('Exact part number reports','https://www.google.com/search?q='+q('"'+part+'" failed OR failure OR replacement'), 'Look for repeated reports tied to the exact number.'),
+ linkCard('Technical bulletins / recalls','https://www.google.com/search?q='+q(s+' technical service bulletin recall'), 'Check authoritative notices and recurring model-specific issues.'),
+ linkCard('Parts listings and supersessions','https://www.google.com/search?q='+q(s+' OEM replacement superseded part'), 'Check whether the part number has been superseded.')
+ ].join('');
+}
+function preview(input,target){
+ const f=input.files&&input.files[0];if(!f)return;
+ const url=URL.createObjectURL(f);$(target).innerHTML='';
+ const img=document.createElement('img');img.src=url;img.alt='Selected component photo';$(target).appendChild(img);
+}
+function copyPartSummary(){
+ const s=['Brand: '+$('brand').value,'Appliance: '+$('appliance').value,'Model: '+$('model').value,'Serial/date: '+$('serial').value,'Part number: '+$('partno').value,'Description: '+$('partdesc').value].join('\n');
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(()=>alert('Case details copied.')).catch(()=>prompt('Copy case details:',s));}else prompt('Copy case details:',s);
+}
+function saveCase(){
+ const c={title:$('caseTitle').value||'Untitled repair',result:$('caseResult').value,notes:$('caseNotes').value,model:$('dmodel').value||$('model').value,created:new Date().toLocaleString()};
+ const arr=JSON.parse(localStorage.getItem('aat_cases')||'[]');arr.unshift(c);localStorage.setItem('aat_cases',JSON.stringify(arr));
+ $('savedMsg').style.display='block';showCases();
+}
+function showCases(){
+ const arr=JSON.parse(localStorage.getItem('aat_cases')||'[]');
+ $('caseList').innerHTML=arr.length?arr.map((c,i)=>`<div class="result" style="margin-top:9px"><strong>${escapeHtml(c.title)}</strong><span class="pill">${escapeHtml(c.result)}</span><div class="small">${escapeHtml(c.created)} · ${escapeHtml(c.model||'No model')}</div><p class="small">${escapeHtml(c.notes||'No notes')}</p><button class="secondary" onclick="deleteCase(${i})">Delete</button></div>`).join(''):'<p class="small">No saved cases on this browser yet.</p>';
+}
+function deleteCase(i){const a=JSON.parse(localStorage.getItem('aat_cases')||'[]');a.splice(i,1);localStorage.setItem('aat_cases',JSON.stringify(a));showCases()}
+function exportCases(){
+ const a=localStorage.getItem('aat_cases')||'[]';const blob=new Blob([a],{type:'application/json'});const url=URL.createObjectURL(blob);const x=document.createElement('a');x.href=url;x.download='appliance-repair-cases.json';x.click();URL.revokeObjectURL(url);
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+}
+</script>
+</body></html>
